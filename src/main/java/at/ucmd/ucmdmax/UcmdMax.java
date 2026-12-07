@@ -1,7 +1,6 @@
 package at.ucmd.ucmdmax;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,7 +45,7 @@ public final class UcmdMax implements ClientModInitializer {
 		// Taste fuer das Akti-Fenster (Standard K, aenderbar unter Optionen > Steuerung > UCMD Max)
 		KeyMapping.Category kategorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "ucmdmax"));
 		aktiTaste = KeyMappingHelper.registerKeyMapping(
-				new KeyMapping("key.ucmdmax.newakti", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, kategorie));
+				new KeyMapping("key.ucmdmax.newakti", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, kategorie));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (aktiTaste.consumeClick()) {

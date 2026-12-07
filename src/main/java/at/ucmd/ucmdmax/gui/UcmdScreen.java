@@ -1,5 +1,6 @@
 package at.ucmd.ucmdmax.gui;
 
+import java.net.URI;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -78,7 +79,11 @@ abstract class UcmdScreen extends Screen {
 	/** Link nach Rueckfrage im Browser oeffnen (Minecraft-eigener Bestaetigungsdialog). */
 	protected void linkOeffnen(String url) {
 		if (url != null && url.startsWith("https://")) {
-			ConfirmLinkScreen.confirmLinkNow(this, url, true);
+			try {
+				ConfirmLinkScreen.confirmLinkNow(this, URI.create(url), true);
+			} catch (IllegalArgumentException e) {
+				// kaputter Link vom Server - dann eben nicht oeffnen
+			}
 		}
 	}
 }
