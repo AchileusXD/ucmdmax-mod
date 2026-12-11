@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 
+import at.ucmd.ucmdmax.alarm.StaatsbankAlarm;
 import at.ucmd.ucmdmax.api.BotApi;
 
 /**
@@ -41,6 +42,7 @@ public final class UcmdMax implements ClientModInitializer {
 		api = new BotApi(konfig, version());
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> UcmdBefehle.registrieren(dispatcher));
+		StaatsbankAlarm.registrieren();
 
 		// Taste fuer das Akti-Fenster (Standard K, aenderbar unter Optionen > Steuerung > UCMD Max)
 		KeyMapping.Category kategorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "ucmdmax"));

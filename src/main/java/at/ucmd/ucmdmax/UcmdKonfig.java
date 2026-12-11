@@ -34,6 +34,7 @@ public final class UcmdKonfig {
 	private String apiUrl = STANDARD_URL;
 	private String token = "";
 	private String letzteKategorie = "";
+	private boolean staatsbankAlarm = true;
 
 	public static UcmdKonfig laden() {
 		if (Files.exists(DATEI)) {
@@ -85,6 +86,16 @@ public final class UcmdKonfig {
 
 	public synchronized boolean verbunden() {
 		return !token.isBlank();
+	}
+
+	/** Soll bei einem Staatsbank-Alarm im Chat ein Ton kommen? (Standard: ja) */
+	public synchronized boolean staatsbankAlarm() {
+		return staatsbankAlarm;
+	}
+
+	public synchronized void setStaatsbankAlarm(boolean an) {
+		staatsbankAlarm = an;
+		speichern();
 	}
 
 	/** Key der zuletzt gewaehlten Akti-Kategorie (z.B. "roleplay"), leer = noch keine. */

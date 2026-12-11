@@ -1,0 +1,22 @@
+Eigener Ton für den Staatsbank-Alarm (UCMD Max ab Version 1.5.0)
+
+Ohne dieses Paket spielt die Mod beim Alarm das Raid-Horn aus Minecraft.
+Mit diesem Paket spielt sie stattdessen deine eigene Audiodatei.
+
+So geht's:
+1. Diesen ganzen Ordner nach .minecraft\resourcepacks kopieren.
+2. Deine Audiodatei als OGG (Ogg Vorbis) speichern, am besten nur ein kurzer
+   Ausschnitt (10 bis 20 Sekunden), und genau so benennen:
+       alarm.ogg
+3. Die Datei hier ablegen:
+       assets\ucmdmax\sounds\alarm.ogg
+   (den Ordner "sounds" musst du selbst anlegen)
+4. In Minecraft: Optionen > Ressourcenpakete > dieses Paket aktivieren.
+5. Testen mit: /ucmdmax alarm test
+
+MP3 in OGG umwandeln geht z. B. mit Audacity (Datei > Exportieren > Als OGG).
+Die Lautstärke regelst du in Minecraft unter Musik & Geräusche > Gesamtlautstärke.
+
+Wichtig: Die Musik ist nicht in der Mod und nicht in diesem Paket enthalten.
+Nimm nur Audio, das du selbst verwenden darfst, und gib das fertige Paket
+mit fremder Musik nicht öffentlich weiter.

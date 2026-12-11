@@ -1,0 +1,10 @@
+{
+	"alarm": {
+		"sounds": [
+			{
+				"name": "ucmdmax:alarm",
+				"stream": true
+			}
+		]
+	}
+}
