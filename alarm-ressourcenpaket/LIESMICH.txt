@@ -12,7 +12,7 @@ So geht's:
        assets\ucmdmax\sounds\alarm.ogg
    (den Ordner "sounds" musst du selbst anlegen)
 4. In Minecraft: Optionen > Ressourcenpakete > dieses Paket aktivieren.
-5. Testen mit: /ucmdmax alarm test
+   Beim nächsten Staatsbank-Alarm kommt dann dein Ton.
 
 MP3 in OGG umwandeln geht z. B. mit Audacity (Datei > Exportieren > Als OGG).
 Die Lautstärke regelst du in Minecraft unter Musik & Geräusche > Gesamtlautstärke.

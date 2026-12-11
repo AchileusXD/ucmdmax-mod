@@ -2,12 +2,10 @@ package at.ucmd.ucmdmax.alarm;
 
 import java.util.Locale;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -19,8 +17,8 @@ import at.ucmd.ucmdmax.UcmdMax;
 /**
  * Staatsbank-Alarm: Kommt vom Server die Meldung
  * "sᴛᴀᴀᴛsʙᴀɴᴋ » ALARM! Einbruch in den Haupttresor - Schalterhalle!",
- * spielt die Mod einen Ton und zeigt einen Titel. So merken es auch Medics,
- * die gerade ausgetabbt sind (Minecraft spielt Ton auch im Hintergrund).
+ * spielt die Mod einen Ton. So merken es auch Medics, die gerade ausgetabbt sind
+ * (Minecraft spielt Ton auch im Hintergrund). Sonst passiert nichts.
  *
  * <p>Ton: Hat ein Ressourcenpaket einen Sound "ucmdmax:alarm" (z.B. ein eigenes Lied),
  * wird der gespielt. Sonst das Raid-Horn aus Minecraft. Die Mod selbst enthaelt keine Musik.
@@ -40,7 +38,7 @@ public final class StaatsbankAlarm {
 		// Nur System-Nachrichten vom Server, nicht der Chat von Spielern
 		ClientReceiveMessageEvents.GAME.register((nachricht, actionbar) -> {
 			if (istAlarm(nachricht.getString())) {
-				ausloesen(false);
+				ausloesen();
 			}
 		});
 	}
@@ -69,13 +67,9 @@ public final class StaatsbankAlarm {
 		return sb.toString().toLowerCase(Locale.ROOT);
 	}
 
-	/** @param test true = /ucmdmax alarm test (ignoriert Pause und an/aus) */
-	public static void ausloesen(boolean test) {
-		if (!test && !UcmdMax.konfig().staatsbankAlarm()) {
-			return;
-		}
+	static void ausloesen() {
 		long jetzt = System.currentTimeMillis();
-		if (!test && jetzt - letzterAlarm < PAUSE_MS) {
+		if (jetzt - letzterAlarm < PAUSE_MS) {
 			return;
 		}
 		letzterAlarm = jetzt;
@@ -90,23 +84,7 @@ public final class StaatsbankAlarm {
 			}
 			laeuft = SimpleSoundInstance.forUI(ton, 1.0f, 1.0f);
 			sounds.play(laeuft);
-			UcmdMax.LOG.info("Staatsbank-Alarm{} (Ton: {})", test ? " (Test)" : "", eigener ? EIGENER_TON : "Raid-Horn");
-
-			mc.gui.hud.setTimes(10, 100, 20);
-			mc.gui.hud.setTitle(Component.literal("BANKALARM").withStyle(ChatFormatting.RED));
-			mc.gui.hud.setSubtitle(Component.literal("Staatsbank: Einbruch in den Haupttresor").withStyle(ChatFormatting.GOLD));
-			UcmdMax.chat(Component.literal("Staatsbank-Alarm! ").withStyle(ChatFormatting.RED)
-					.append(Component.literal("Ton stoppen: /ucmdmax alarm stopp").withStyle(ChatFormatting.GRAY)));
-		});
-	}
-
-	public static void stoppen() {
-		Minecraft mc = Minecraft.getInstance();
-		mc.execute(() -> {
-			if (laeuft != null) {
-				mc.getSoundManager().stop(laeuft);
-				laeuft = null;
-			}
+			UcmdMax.LOG.info("Staatsbank-Alarm (Ton: {})", eigener ? EIGENER_TON : "Raid-Horn");
 		});
 	}
 }

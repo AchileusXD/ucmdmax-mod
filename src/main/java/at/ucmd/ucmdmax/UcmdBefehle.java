@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 
-import at.ucmd.ucmdmax.alarm.StaatsbankAlarm;
 import at.ucmd.ucmdmax.api.BotApi;
 import at.ucmd.ucmdmax.gui.LadeScreen;
 
@@ -25,7 +24,6 @@ import at.ucmd.ucmdmax.gui.LadeScreen;
  * /ucmdmax status              Verbindung pruefen
  * /ucmdmax trennen             Verbindung loesen
  * /ucmdmax server [Adresse]    Bot-Adresse anzeigen/aendern ("standard" = zuruecksetzen)
- * /ucmdmax alarm [an|aus|test|stopp]   Ton bei Staatsbank-Alarm
  * </pre>
  */
 public final class UcmdBefehle {
@@ -50,35 +48,7 @@ public final class UcmdBefehle {
 				.then(ClientCommands.literal("server")
 						.executes(ctx -> serverAnzeigen())
 						.then(ClientCommands.argument("adresse", StringArgumentType.greedyString())
-								.executes(ctx -> serverSetzen(StringArgumentType.getString(ctx, "adresse")))))
-				.then(ClientCommands.literal("alarm")
-						.executes(ctx -> alarmAnzeigen())
-						.then(ClientCommands.literal("an").executes(ctx -> alarmSetzen(true)))
-						.then(ClientCommands.literal("aus").executes(ctx -> alarmSetzen(false)))
-						.then(ClientCommands.literal("test").executes(ctx -> {
-							StaatsbankAlarm.ausloesen(true);
-							return 1;
-						}))
-						.then(ClientCommands.literal("stopp").executes(ctx -> {
-							StaatsbankAlarm.stoppen();
-							return 1;
-						}))));
-	}
-
-	private static int alarmAnzeigen() {
-		boolean an = UcmdMax.konfig().staatsbankAlarm();
-		UcmdMax.chat(Component.literal("Staatsbank-Alarm ist ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal(an ? "an" : "aus").withStyle(an ? ChatFormatting.GREEN : ChatFormatting.RED)));
-		UcmdMax.chat(Component.literal("/ucmdmax alarm an|aus|test|stopp").withStyle(ChatFormatting.GRAY));
-		return 1;
-	}
-
-	private static int alarmSetzen(boolean an) {
-		UcmdMax.konfig().setStaatsbankAlarm(an);
-		if (!an) {
-			StaatsbankAlarm.stoppen();
-		}
-		return alarmAnzeigen();
+								.executes(ctx -> serverSetzen(StringArgumentType.getString(ctx, "adresse"))))));
 	}
 
 	private static int hilfe() {
@@ -88,7 +58,6 @@ public final class UcmdBefehle {
 		zeile("/ucmdmax status", "Verbindung prüfen");
 		zeile("/ucmdmax trennen", "Verbindung lösen");
 		zeile("/ucmdmax server [Adresse]", "Bot-Adresse anzeigen oder ändern");
-		zeile("/ucmdmax alarm [an|aus|test|stopp]", "Ton bei Staatsbank-Alarm");
 		return 1;
 	}
 
