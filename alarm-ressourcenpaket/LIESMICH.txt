@@ -1,18 +1,26 @@
-Eigener Ton für den Staatsbank-Alarm (UCMD Max ab Version 1.5.0)
+Eigene Töne für die Alarme (UCMD Max ab Version 1.5.0)
 
-Ohne dieses Paket spielt die Mod beim Alarm das Raid-Horn aus Minecraft.
-Mit diesem Paket spielt sie stattdessen deine eigene Audiodatei.
+Die Mod spielt bei diesen Server-Meldungen einen Ton:
+  - "Staatsbank » ALARM! Einbruch in den Haupttresor ..."  -> Ton "alarm"
+  - "News: ACHTUNG! Es wurde eine Bombe in der Nähe ..."    -> Ton "bombe"
+
+Ohne dieses Paket spielt die Mod bei beiden das Raid-Horn aus Minecraft.
+Mit diesem Paket spielt sie stattdessen deine eigenen Audiodateien.
+Du kannst auch nur eine der beiden Dateien ablegen, der andere Alarm bleibt
+dann beim Raid-Horn.
 
 So geht's:
 1. Diesen ganzen Ordner nach .minecraft\resourcepacks kopieren.
-2. Deine Audiodatei als OGG (Ogg Vorbis) speichern, am besten nur ein kurzer
-   Ausschnitt (10 bis 20 Sekunden), und genau so benennen:
-       alarm.ogg
-3. Die Datei hier ablegen:
+2. Deine Audiodateien als OGG (Ogg Vorbis) speichern, am besten nur ein kurzer
+   Ausschnitt (10 bis 20 Sekunden), und so benennen:
+       alarm.ogg   (Staatsbank)
+       bombe.ogg   (Bombe)
+3. Die Dateien hier ablegen:
        assets\ucmdmax\sounds\alarm.ogg
+       assets\ucmdmax\sounds\bombe.ogg
    (den Ordner "sounds" musst du selbst anlegen)
 4. In Minecraft: Optionen > Ressourcenpakete > dieses Paket aktivieren.
-   Beim nächsten Staatsbank-Alarm kommt dann dein Ton.
+   Beim nächsten Alarm kommt dann dein Ton.
 
 MP3 in OGG umwandeln geht z. B. mit Audacity (Datei > Exportieren > Als OGG).
 Die Lautstärke regelst du in Minecraft unter Musik & Geräusche > Gesamtlautstärke.
