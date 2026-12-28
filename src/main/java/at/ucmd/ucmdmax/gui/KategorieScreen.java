@@ -23,7 +23,7 @@ public final class KategorieScreen extends UcmdScreen {
 	protected void init() {
 		int breite = 200;
 		int x = (this.width - breite) / 2;
-		int hoehe = formular.kategorien().size() * 24 + 30;
+		int hoehe = formular.kategorien().size() * 24 + 54;
 		knopfOben = Math.max(48, (this.height - hoehe) / 2 + 10);
 
 		String letzte = UcmdMax.konfig().letzteKategorie();
@@ -51,7 +51,9 @@ public final class KategorieScreen extends UcmdScreen {
 		}
 
 		y += 10;
-		Button blatt = knopf("Blatt ansehen", x, y, breite / 2 - 2, b -> linkOeffnen(formular.url()));
+		knopf("Meine Aktis", x, y, breite, b -> this.minecraft.gui.setScreen(new LadeScreen(LadeScreen.Ziel.LISTE)));
+		y += 24;
+		Button blatt = knopf("Website", x, y, breite / 2 - 2, b -> linkOeffnen(formular.url()));
 		blatt.active = formular.url().startsWith("https://");
 		knopf("Abbrechen", x + breite / 2 + 2, y, breite / 2 - 2, b -> onClose());
 

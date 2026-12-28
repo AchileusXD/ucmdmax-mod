@@ -8,14 +8,30 @@ import at.ucmd.ucmdmax.UcmdMax;
 import at.ucmd.ucmdmax.api.ApiFehler;
 import at.ucmd.ucmdmax.api.BotApi;
 
-/** Schritt 0: Formular (Kategorien, Felder, Dropdowns) vom Bot laden. Zeigt Fehler verstaendlich an. */
+/**
+ * Laedt vom Bot, was als Naechstes angezeigt wird (Formular zum Eintragen oder die Liste der eigenen Aktis).
+ * Zeigt Fehler verstaendlich an.
+ */
 public final class LadeScreen extends UcmdScreen {
+	public enum Ziel {
+		/** Kategorien, Felder und Dropdowns fuer /ucmdmax newakti. */
+		EINTRAGEN,
+		/** Die eigenen Aktis fuer /ucmdmax aktis. */
+		LISTE
+	}
+
+	private final Ziel ziel;
 	private boolean gestartet;
 	private ApiFehler fehler;
 	private Button nochmal;
 
 	public LadeScreen() {
-		super(Component.literal("Neue Akti eintragen"));
+		this(Ziel.EINTRAGEN);
+	}
+
+	public LadeScreen(Ziel ziel) {
+		super(Component.literal(ziel == Ziel.LISTE ? "Meine Aktis" : "Neue Akti eintragen"));
+		this.ziel = ziel;
 	}
 
 	@Override
@@ -34,14 +50,33 @@ public final class LadeScreen extends UcmdScreen {
 		fehler = null;
 		nochmal.visible = false;
 		BotApi api = UcmdMax.api();
-		api.danach(api.aktiFormular(), formular -> {
-			if (this.minecraft.gui.screen() == this) {
-				this.minecraft.gui.setScreen(new KategorieScreen(formular));
-			}
-		}, f -> {
-			fehler = f;
-			nochmal.visible = true;
-		});
+		if (ziel == Ziel.LISTE) {
+			api.danach(api.aktiListe(), liste -> {
+				if (this.minecraft.gui.screen() == this) {
+					this.minecraft.gui.setScreen(new ListeScreen(liste));
+				}
+			}, this::fehlerZeigen);
+		} else {
+			api.danach(api.aktiFormular(), formular -> {
+				if (this.minecraft.gui.screen() == this) {
+					this.minecraft.gui.setScreen(new KategorieScreen(formular));
+				}
+			}, this::fehlerZeigen);
+		}
+	}
+
+	private void fehlerZeigen(ApiFehler f) {
+		fehler = f;
+		nochmal.visible = true;
+	}
+
+	private String fehlerText() {
+		// Aeltere Bot-Versionen kennen die Liste noch nicht (Seite nicht gefunden)
+		if (ziel == Ziel.LISTE && fehler.status() == 404) {
+			return "Dieser Bot kann die Akti-Liste noch nicht. Der Bot muss aktualisiert werden, "
+					+ "bitte bei der Leitung melden.";
+		}
+		return fehler.getMessage();
 	}
 
 	@Override
@@ -50,9 +85,10 @@ public final class LadeScreen extends UcmdScreen {
 		mitte(g, this.title, this.height / 2 - 46, GOLD);
 		if (fehler == null) {
 			String punkte = ".".repeat(1 + (int) (System.currentTimeMillis() / 400 % 3));
-			mitte(g, "Lade dein Akti-Blatt" + punkte, this.height / 2 - 10, GRAU);
+			mitte(g, (ziel == Ziel.LISTE ? "Lade deine Aktis" : "Lade dein Akti-Blatt") + punkte,
+					this.height / 2 - 10, GRAU);
 		} else {
-			mitteUmbrochen(g, Component.literal(fehler.getMessage()), this.height / 2 - 24,
+			mitteUmbrochen(g, Component.literal(fehlerText()), this.height / 2 - 24,
 					Math.min(340, this.width - 40), ROT);
 		}
 	}

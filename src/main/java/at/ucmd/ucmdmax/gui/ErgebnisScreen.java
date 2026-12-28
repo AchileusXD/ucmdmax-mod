@@ -37,17 +37,18 @@ public final class ErgebnisScreen extends UcmdScreen {
 		int breite = 100;
 		int x = this.width / 2 - (3 * breite + 8) / 2;
 		int y = oben + inhalt + 10;
-		Button sheet = knopf("Im Sheet ansehen", x, y, breite, b -> linkOeffnen(url));
-		sheet.active = url.startsWith("https://");
+		Button website = knopf("Zur Website", x, y, breite, b -> linkOeffnen(url));
+		website.active = url.startsWith("https://");
 		knopf("Weitere Akti", x + breite + 4, y, breite, b -> this.minecraft.gui.setScreen(new KategorieScreen(formular)));
-		knopf("Fertig", x + 2 * (breite + 4), y, breite, b -> onClose());
+		knopf("Meine Aktis", x + 2 * (breite + 4), y, breite,
+				b -> this.minecraft.gui.setScreen(new LadeScreen(LadeScreen.Ziel.LISTE)));
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(g, mouseX, mouseY, delta);
 		mitte(g, this.title, oben, GRUEN);
-		mitte(g, "In deinem Blatt " + blatt + ", Zeile " + zeile + ".", oben + 13, GRAU);
+		mitte(g, "In deinem Akti-Blatt " + blatt + " (Eintrag Nr. " + zeile + ").", oben + 13, GRAU);
 		for (int i = 0; i < sichtbar; i++) {
 			mitte(g, zusammenfassung.get(i), oben + 34 + i * 11, WEISS);
 		}

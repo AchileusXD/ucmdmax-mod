@@ -20,6 +20,7 @@ import at.ucmd.ucmdmax.gui.LadeScreen;
  * <pre>
  * /ucmdmax                     Hilfe
  * /ucmdmax newakti             Akti eintragen (GUI)
+ * /ucmdmax aktis               Meine Aktis ansehen (GUI), offene Eintraege loeschen
  * /ucmdmax verbinden &lt;Code&gt;    Mod mit Discord verbinden (Code aus /modverbinden)
  * /ucmdmax status              Verbindung pruefen
  * /ucmdmax trennen             Verbindung loesen
@@ -36,6 +37,7 @@ public final class UcmdBefehle {
 				.requires(FabricClientCommandSource::attended)
 				.executes(ctx -> hilfe())
 				.then(ClientCommands.literal("newakti").executes(ctx -> newakti()))
+				.then(ClientCommands.literal("aktis").executes(ctx -> aktis()))
 				.then(ClientCommands.literal("verbinden")
 						.executes(ctx -> {
 							UcmdMax.chatFehler("Code fehlt: In Discord /modverbinden eingeben, dann hier /ucmdmax verbinden <Code>.");
@@ -54,6 +56,7 @@ public final class UcmdBefehle {
 	private static int hilfe() {
 		UcmdMax.chat(Component.literal("UCMD Max " + UcmdMax.version() + " - Befehle:").withStyle(ChatFormatting.GOLD));
 		zeile("/ucmdmax newakti", "Akti in dein Akti-Blatt eintragen (oder Taste K)");
+		zeile("/ucmdmax aktis", "deine Aktis ansehen, Punkte, offene löschen");
 		zeile("/ucmdmax verbinden <Code>", "mit Discord verbinden (Code: /modverbinden in Discord)");
 		zeile("/ucmdmax status", "Verbindung prüfen");
 		zeile("/ucmdmax trennen", "Verbindung lösen");
@@ -81,6 +84,16 @@ public final class UcmdBefehle {
 			return 0;
 		}
 		UcmdMax.oeffnen(new LadeScreen());
+		return 1;
+	}
+
+	/** Oeffnet "Meine Aktis": die eigenen Eintraege mit Zaehlern und Punkten. */
+	private static int aktis() {
+		if (!UcmdMax.konfig().verbunden()) {
+			nichtVerbunden();
+			return 0;
+		}
+		UcmdMax.oeffnen(new LadeScreen(LadeScreen.Ziel.LISTE));
 		return 1;
 	}
 

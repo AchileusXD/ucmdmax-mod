@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft;
 
 import at.ucmd.ucmdmax.UcmdKonfig;
 import at.ucmd.ucmdmax.akti.AktiFormular;
+import at.ucmd.ucmdmax.akti.AktiListe;
 
 /**
  * Spricht per HTTP mit dem UCMD-Bot (mod_api.py). Alle Anfragen laufen im Hintergrund,
@@ -70,6 +71,19 @@ public final class BotApi {
 
 	public CompletableFuture<AktiFormular> aktiFormular() {
 		return senden("GET", "/api/v1/akti/formular", null, true).thenApply(AktiFormular::aus);
+	}
+
+	/** Die eigenen Aktis mit Zaehlern und Punkten (neueste zuerst, hoechstens 200). */
+	public CompletableFuture<AktiListe> aktiListe() {
+		return senden("GET", "/api/v1/akti/meine?limit=200", null, true).thenApply(AktiListe::aus);
+	}
+
+	/** Loescht einen eigenen, noch nicht kontrollierten Eintrag. Der Bot prueft das nochmal. */
+	public CompletableFuture<JsonObject> aktiLoeschen(String id) {
+		if (!id.matches("[0-9a-fA-F-]{36}")) {
+			return CompletableFuture.failedFuture(new ApiFehler(400, "Ungültige Eintrags-Nummer."));
+		}
+		return senden("DELETE", "/api/v1/akti/" + id, null, true);
 	}
 
 	public CompletableFuture<JsonObject> aktiEintragen(String kategorie, JsonObject werte) {
@@ -161,6 +175,11 @@ public final class BotApi {
 	public static String text(JsonObject json, String key, String standard) {
 		JsonElement e = json.get(key);
 		return e != null && e.isJsonPrimitive() ? e.getAsString() : standard;
+	}
+
+	public static boolean bool(JsonObject json, String key, boolean standard) {
+		JsonElement e = json.get(key);
+		return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean() ? e.getAsBoolean() : standard;
 	}
 
 	public static int zahl(JsonObject json, String key, int standard) {

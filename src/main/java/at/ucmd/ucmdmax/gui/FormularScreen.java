@@ -280,7 +280,7 @@ public final class FormularScreen extends UcmdScreen {
 			int zeile = BotApi.zahl(antwort, "zeile", 0);
 			String url = BotApi.text(antwort, "url", formular.url());
 			UcmdMax.chat(Component.literal("✔ " + titel + " eingetragen").withStyle(ChatFormatting.GREEN)
-					.append(Component.literal(" - Blatt " + blatt + ", Zeile " + zeile).withStyle(ChatFormatting.GRAY)));
+					.append(Component.literal(" - Blatt " + blatt + ", Eintrag Nr. " + zeile).withStyle(ChatFormatting.GRAY)));
 			if (this.minecraft.gui.screen() == this) {
 				this.minecraft.gui.setScreen(new ErgebnisScreen(formular, titel, blatt, zeile, url, zusammenfassung));
 			}
