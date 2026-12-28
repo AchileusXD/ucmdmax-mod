@@ -60,7 +60,8 @@ public final class UcmdBefehle {
 		UcmdMax.chat(Component.literal("UCMD Max " + UcmdMax.version() + " - Befehle:").withStyle(ChatFormatting.GOLD));
 		zeile("/ucmdmax newakti", "Akti in dein Akti-Blatt eintragen (oder Taste K)");
 		zeile("/ucmdmax aktis", "deine Aktis ansehen, Punkte, offene löschen");
-		zeile("/ucmdmax einstellungen", "Alarm-Töne an/aus, Lautstärke, eigene Töne");
+		zeile("/navi <Hausnummer>", "Kurzform für /navi haus:<Hausnummer>");
+		zeile("/ucmdmax einstellungen","Alarm-Töne an/aus, Lautstärke, eigene Töne");
 		zeile("/ucmdmax verbinden <Code>", "mit Discord verbinden (Code: /modverbinden in Discord)");
 		zeile("/ucmdmax status", "Verbindung prüfen");
 		zeile("/ucmdmax trennen", "Verbindung lösen");

@@ -43,6 +43,7 @@ public final class UcmdMax implements ClientModInitializer {
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> UcmdBefehle.registrieren(dispatcher));
 		ChatAlarm.registrieren();
+		NaviKurz.registrieren();
 
 		// Taste fuer das Akti-Fenster (Standard K, aenderbar unter Optionen > Steuerung > UCMD Max)
 		KeyMapping.Category kategorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "ucmdmax"));
