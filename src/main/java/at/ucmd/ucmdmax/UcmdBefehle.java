@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 
 import at.ucmd.ucmdmax.api.BotApi;
+import at.ucmd.ucmdmax.gui.EinstellungenScreen;
 import at.ucmd.ucmdmax.gui.LadeScreen;
 
 /**
@@ -21,6 +22,7 @@ import at.ucmd.ucmdmax.gui.LadeScreen;
  * /ucmdmax                     Hilfe
  * /ucmdmax newakti             Akti eintragen (GUI)
  * /ucmdmax aktis               Meine Aktis ansehen (GUI), offene Eintraege loeschen
+ * /ucmdmax einstellungen       Alarm-Toene: an/aus, Lautstaerke, eigene Toene
  * /ucmdmax verbinden &lt;Code&gt;    Mod mit Discord verbinden (Code aus /modverbinden)
  * /ucmdmax status              Verbindung pruefen
  * /ucmdmax trennen             Verbindung loesen
@@ -38,6 +40,7 @@ public final class UcmdBefehle {
 				.executes(ctx -> hilfe())
 				.then(ClientCommands.literal("newakti").executes(ctx -> newakti()))
 				.then(ClientCommands.literal("aktis").executes(ctx -> aktis()))
+				.then(ClientCommands.literal("einstellungen").executes(ctx -> einstellungen()))
 				.then(ClientCommands.literal("verbinden")
 						.executes(ctx -> {
 							UcmdMax.chatFehler("Code fehlt: In Discord /modverbinden eingeben, dann hier /ucmdmax verbinden <Code>.");
@@ -57,6 +60,7 @@ public final class UcmdBefehle {
 		UcmdMax.chat(Component.literal("UCMD Max " + UcmdMax.version() + " - Befehle:").withStyle(ChatFormatting.GOLD));
 		zeile("/ucmdmax newakti", "Akti in dein Akti-Blatt eintragen (oder Taste K)");
 		zeile("/ucmdmax aktis", "deine Aktis ansehen, Punkte, offene löschen");
+		zeile("/ucmdmax einstellungen", "Alarm-Töne an/aus, Lautstärke, eigene Töne");
 		zeile("/ucmdmax verbinden <Code>", "mit Discord verbinden (Code: /modverbinden in Discord)");
 		zeile("/ucmdmax status", "Verbindung prüfen");
 		zeile("/ucmdmax trennen", "Verbindung lösen");
@@ -94,6 +98,12 @@ public final class UcmdBefehle {
 			return 0;
 		}
 		UcmdMax.oeffnen(new LadeScreen(LadeScreen.Ziel.LISTE));
+		return 1;
+	}
+
+	/** Einstellungen der Alarm-Toene (geht auch ohne Verbindung zum Bot). */
+	private static int einstellungen() {
+		UcmdMax.oeffnen(new EinstellungenScreen(() -> null));
 		return 1;
 	}
 

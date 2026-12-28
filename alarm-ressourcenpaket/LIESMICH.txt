@@ -1,5 +1,14 @@
 Eigene Töne für die Alarme (UCMD Max ab Version 1.5.0)
 
+EINFACHERER WEG (ab 1.6.0-pre.2): Du brauchst dieses Paket nicht mehr.
+Im Spiel /ucmdmax einstellungen eingeben, dort auf "Ordner für eigene Töne
+öffnen" klicken und die Datei hineinlegen:
+    alarm.wav oder alarm.ogg   (Staatsbank)
+    bombe.wav  oder bombe.ogg  (Bombe)
+MP3 geht nicht direkt, vorher in WAV oder OGG umwandeln. Der Ordner ist
+.minecraft\config\ucmdmax\sounds. Dort stellst du auch ein, ob die Alarme
+an sein sollen und wie laut. Das Ressourcenpaket unten geht weiterhin.
+
 Die Mod spielt bei diesen Server-Meldungen einen Ton:
   - "Staatsbank » ALARM! Einbruch in den Haupttresor ..."  -> Ton "alarm"
   - "News: ACHTUNG! Es wurde eine Bombe in der Nähe ..."    -> Ton "bombe"

@@ -34,6 +34,10 @@ public final class UcmdKonfig {
 	private String apiUrl = STANDARD_URL;
 	private String token = "";
 	private String letzteKategorie = "";
+	// Alarm-Toene: jeder einzeln abschaltbar, Lautstaerke in Prozent (0-100)
+	private boolean alarmAn = true;
+	private boolean bombeAn = true;
+	private int alarmLautstaerke = 100;
 
 	public static UcmdKonfig laden() {
 		if (Files.exists(DATEI)) {
@@ -97,6 +101,35 @@ public final class UcmdKonfig {
 			letzteKategorie = kategorie;
 			speichern();
 		}
+	}
+
+	/** Ist der Alarm mit diesem Ton-Namen ("alarm" oder "bombe") eingeschaltet? */
+	public synchronized boolean alarmAn(String ton) {
+		return "bombe".equals(ton) ? bombeAn : alarmAn;
+	}
+
+	public synchronized void setAlarmAn(String ton, boolean an) {
+		if ("bombe".equals(ton)) {
+			bombeAn = an;
+		} else {
+			alarmAn = an;
+		}
+		speichern();
+	}
+
+	/** Lautstaerke der Alarm-Toene in Prozent, 0 bis 100. */
+	public synchronized int alarmLautstaerke() {
+		return Math.max(0, Math.min(100, alarmLautstaerke));
+	}
+
+	public synchronized void setAlarmLautstaerke(int prozent) {
+		setAlarmLautstaerkeLokal(prozent);
+		speichern();
+	}
+
+	/** Wie oben, aber nur im Speicher (beim Ziehen des Reglers); gespeichert wird spaeter. */
+	public synchronized void setAlarmLautstaerkeLokal(int prozent) {
+		alarmLautstaerke = Math.max(0, Math.min(100, prozent));
 	}
 
 	public synchronized void setToken(String neuerToken) {

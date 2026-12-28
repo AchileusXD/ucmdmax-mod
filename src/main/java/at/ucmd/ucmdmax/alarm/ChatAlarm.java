@@ -1,7 +1,9 @@
 package at.ucmd.ucmdmax.alarm;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -10,6 +12,7 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 
@@ -18,11 +21,13 @@ import at.ucmd.ucmdmax.UcmdMax;
 /**
  * Alarm-Toene bei bestimmten Server-Meldungen im Chat. So merken es auch Medics,
  * die gerade ausgetabbt sind (Minecraft spielt Ton auch im Hintergrund).
- * Es kommt nur ein Ton - keine Anzeige, keine Befehle, immer an.
+ * Es kommt nur ein Ton - keine Anzeige im Spiel. In den Einstellungen
+ * (/ucmdmax einstellungen) kann jeder Alarm abgeschaltet und leiser gestellt werden.
  *
- * <p>Ton: Hat ein Ressourcenpaket die Datei assets/ucmdmax/sounds/&lt;name&gt;.ogg
- * (und den passenden Eintrag in sounds.json), wird die gespielt. Sonst das Raid-Horn
- * aus Minecraft. Die Mod selbst enthaelt keine Musik.
+ * <p>Ton: Liegt eine Datei alarm.wav/.ogg (bzw. bombe...) in config/ucmdmax/sounds/, wird die
+ * gespielt. Sonst, wenn ein Ressourcenpaket assets/ucmdmax/sounds/&lt;name&gt;.ogg
+ * (und den Eintrag in sounds.json) mitbringt, die. Sonst das Raid-Horn aus Minecraft.
+ * Die Mod selbst enthaelt keine Musik.
  */
 public final class ChatAlarm {
 	/** Hoechstens ein Ton pro Alarm-Art und Minute, falls die Meldung mehrfach kommt. */
@@ -89,28 +94,69 @@ public final class ChatAlarm {
 	}
 
 	private static void ausloesen(String tonName) {
+		// Abgeschaltete Alarme zaehlen nicht als ausgeloest
+		if (!UcmdMax.konfig().alarmAn(tonName)) {
+			return;
+		}
 		Art art = ARTEN.stream().filter(a -> a.ton.equals(tonName)).findFirst().orElseThrow();
 		long jetzt = System.currentTimeMillis();
 		if (jetzt - art.letzterAlarm < PAUSE_MS) {
 			return;
 		}
 		art.letzterAlarm = jetzt;
+		abspielen(tonName, null);
+	}
 
+	/**
+	 * Spielt den Ton eines Alarms: erst die eigene Datei aus config/ucmdmax/sounds/, dann ein
+	 * Ressourcenpaket, sonst das Raid-Horn. Die Lautstaerke kommt aus den Einstellungen.
+	 * {@code hinweis} (darf null sein) bekommt eine Meldung, falls die eigene Datei nicht ging.
+	 */
+	public static void abspielen(String tonName, Consumer<String> hinweis) {
 		Minecraft mc = Minecraft.getInstance();
 		mc.execute(() -> {
-			Identifier eigenerTon = Identifier.fromNamespaceAndPath(UcmdMax.MOD_ID, tonName);
-			Identifier datei = Identifier.fromNamespaceAndPath(UcmdMax.MOD_ID, "sounds/" + tonName + ".ogg");
-			SoundManager sounds = mc.getSoundManager();
-			// Eigener Ton nur, wenn ein Ressourcenpaket den Eintrag UND die Datei mitbringt
-			boolean eigener = sounds.getSoundEvent(eigenerTon) != null
-					&& mc.getResourceManager().getResource(datei).isPresent();
-			SoundEvent ton = eigener ? SoundEvent.createVariableRangeEvent(eigenerTon) : SoundEvents.RAID_HORN.value();
-			if (laeuft != null) {
-				sounds.stop(laeuft);
+			float lautstaerke = UcmdMax.konfig().alarmLautstaerke() / 100f;
+			Path datei = EigenerTon.finden(tonName);
+			if (datei == null) {
+				standardTon(mc, tonName, lautstaerke);
+				return;
 			}
-			laeuft = SimpleSoundInstance.forUI(ton, 1.0f, 1.0f);
-			sounds.play(laeuft);
-			UcmdMax.LOG.info("Chat-Alarm {} (Ton: {})", tonName, eigener ? eigenerTon : "Raid-Horn");
+			// Gesamtlautstaerke von Minecraft gilt auch fuer die eigene Datei
+			float gesamt = lautstaerke * mc.options.getSoundSourceVolume(SoundSource.MASTER);
+			EigenerTon.abspielen(datei, gesamt, ok -> mc.execute(() -> {
+				if (ok) {
+					UcmdMax.LOG.info("Chat-Alarm {} (Datei: {})", tonName, datei.getFileName());
+				} else {
+					UcmdMax.LOG.warn("Eigener Ton {} ging nicht, nehme den Standard-Ton", datei.getFileName());
+					if (hinweis != null) {
+						hinweis.accept("Die Datei " + datei.getFileName()
+								+ " konnte nicht abgespielt werden (kaputt, leer oder zu lang). Es kommt der Standard-Ton.");
+					}
+					standardTon(mc, tonName, lautstaerke);
+				}
+			}));
 		});
+	}
+
+	/** Was der Alarm gerade abspielen wuerde, als kurzer Text fuer die Einstellungen. */
+	public static String quelle(String tonName) {
+		Path datei = EigenerTon.finden(tonName);
+		return datei != null ? "Datei " + datei.getFileName() : null;
+	}
+
+	private static void standardTon(Minecraft mc, String tonName, float lautstaerke) {
+		Identifier eigenerTon = Identifier.fromNamespaceAndPath(UcmdMax.MOD_ID, tonName);
+		Identifier datei = Identifier.fromNamespaceAndPath(UcmdMax.MOD_ID, "sounds/" + tonName + ".ogg");
+		SoundManager sounds = mc.getSoundManager();
+		// Ton aus dem Ressourcenpaket nur, wenn es den Eintrag UND die Datei mitbringt
+		boolean paket = sounds.getSoundEvent(eigenerTon) != null
+				&& mc.getResourceManager().getResource(datei).isPresent();
+		SoundEvent ton = paket ? SoundEvent.createVariableRangeEvent(eigenerTon) : SoundEvents.RAID_HORN.value();
+		if (laeuft != null) {
+			sounds.stop(laeuft);
+		}
+		laeuft = SimpleSoundInstance.forUI(ton, 1.0f, lautstaerke);
+		sounds.play(laeuft);
+		UcmdMax.LOG.info("Chat-Alarm {} (Ton: {})", tonName, paket ? eigenerTon : "Raid-Horn");
 	}
 }
