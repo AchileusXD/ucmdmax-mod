@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -51,6 +52,11 @@ public final class ChatAlarm {
 			// "News: ACHTUNG! Es wurde eine Bombe in der Naehe ..."
 			new Art("news: achtung! es wurde eine bombe in der nähe", "bombe"));
 
+	/** Farbcodes wie §e oder §6, falls sie als Text in der Nachricht stehen. */
+	private static final Pattern FARBCODE = Pattern.compile("§.");
+	/** Alles vor dem eigentlichen Text: Uhrzeiten und Zeichen wie ┃ » ●, aber keine Woerter. */
+	private static final Pattern VORSPANN = Pattern.compile("^(?:\\d{1,2}:\\d{2}(?::\\d{2})?|[^\\p{L}\\p{N}_])+");
+
 	private static SoundInstance laeuft;
 
 	private ChatAlarm() {
@@ -68,11 +74,14 @@ public final class ChatAlarm {
 
 	/**
 	 * Gibt den Namen des Tons zurueck, wenn die Meldung ein Alarm ist, sonst null.
-	 * Die Meldung muss mit dem bekannten Text ANFANGEN, damit Spieler den Alarm nicht
-	 * per /msg ausloesen ("Name » ..."). Kapitaelchen, Gross/klein und Leerzeichen am Rand sind egal.
+	 * Der Server setzt Farbcodes, Zeichen und die Uhrzeit davor, z.B.
+	 * "§e┃ §621:12:31 §8» §r● sᴛᴀᴀᴛsʙᴀɴᴋ » ALARM! ...". Das wird abgeschnitten, danach muss
+	 * die Meldung mit dem bekannten Text ANFANGEN. So kann kein Spieler den Alarm per Chat
+	 * oder /msg ausloesen, denn dort steht vorher sein Name. Kapitaelchen und Gross/klein sind egal.
 	 */
 	public static String erkennen(String text) {
-		String t = normalisieren(text).strip();
+		String t = normalisieren(FARBCODE.matcher(text).replaceAll(""));
+		t = VORSPANN.matcher(t).replaceFirst("");
 		for (Art art : ARTEN) {
 			if (t.startsWith(art.anfang)) {
 				return art.ton;
